@@ -1,0 +1,10 @@
+name: dev
+base: ubuntu@24.04
+runtime: lxd-vm
+cpus: 6
+memory: 16GiB
+disk: 50GiB
+sdks:
+  - name: paseo
+  - name: omp
+

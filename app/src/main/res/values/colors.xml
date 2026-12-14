@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#101418</color>
+    <color name="surface">#1A2026</color>
+    <color name="surface_stroke">#26313A</color>
+    <color name="text_primary">#F2F5F7</color>
+    <color name="text_secondary">#9AA7B2</color>
+    <color name="accent">#7BD88F</color>
+    <color name="warning">#FFB86B</color>
+    <color name="overlay_pill">#E6141A20</color>
+    <color name="overlay_stroke">#667BD88F</color>
+    <color name="icon_background">#101418</color>
+</resources>
