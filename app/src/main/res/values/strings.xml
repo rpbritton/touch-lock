@@ -18,21 +18,22 @@
     <string name="hint_start">Start with step 1.</string>
     <string name="gesture_ready">Gesture lock: ready</string>
     <string name="gesture_permission_needed">Gesture lock: allow Touch exploration</string>
-    <string name="gesture_service_off">Gesture lock: service off</string>
-    <string name="pinning_note">Allow Touch exploration for Touch Lock in Accessibility settings. Without it, system swipes can still leave the locked app.</string>
+    <string name="gesture_unsupported">Gesture lock: Android 13+ required (use 3-button navigation)</string>
+    <string name="gesture_note">Allow Touch exploration for Touch Lock in Accessibility settings. Without it, system swipes can still leave the locked app.</string>
 
     <string name="setup_title">Setup</string>
-    <string name="setup_step_1">1. Turn on Touch Lock in Accessibility settings.</string>
-    <string name="setup_step_2">2. Set the accessibility shortcut target to Touch Lock.</string>
+    <string name="setup_step_1">1. Turn on Touch Lock in Accessibility settings and allow Touch exploration.</string>
+    <string name="setup_step_2">2. Set the Accessibility shortcut target to Touch Lock.</string>
+    <string name="setup_step_3">3. Hold both volume buttons once and accept Android\'s confirmation.</string>
     <string name="open_accessibility_settings">Open Accessibility settings</string>
-    <string name="setup_note">When you turn on Touch Lock, allow Touch exploration. The first time the shortcut is used, Android shows a confirmation; after that, the volume-key shortcut toggles Touch Lock.</string>
+    <string name="setup_note">Android shows that confirmation only the first time; after that the volume-key shortcut toggles Touch Lock. On Android 13 or newer, if Touch Lock is greyed out under Accessibility, open Android Settings → Apps → Touch Lock and choose Allow restricted settings from the menu first.</string>
 
     <string name="use_title">How it works</string>
-    <string name="use_body">Hold both volume buttons to lock the screen. While locked, touch is blocked by the overlay and single-finger swipes are captured as touch exploration, so system Home/Back gestures cannot leave the app. Hold both volume buttons again to unlock.</string>
+    <string name="use_body">Hold both volume buttons to lock touch on the app in front. While locked, an overlay blocks touches and swipes are captured as touch exploration, so system gestures cannot leave the app. Hold both volume buttons again to unlock.</string>
     <string name="safety_note">Touch Lock only engages while this accessibility service is enabled and the volume-key shortcut is set to Touch Lock. The same shortcut is always the off switch.</string>
 
     <string name="service_label">Touch Lock</string>
     <string name="accessibility_summary">Blocks touch and captures system swipes on the app in front.</string>
-    <string name="accessibility_description">When the accessibility shortcut turns this service on, Touch Lock covers the screen with a touch-blocking layer, captures swipes as touch exploration, and consumes Back, Home and Recents. Turn the service off with the same shortcut to restore touch. Touch Lock stays idle unless the volume-key accessibility shortcut is set to it.</string>
+    <string name="accessibility_description">When the accessibility shortcut turns this service on, Touch Lock covers the screen with a touch-blocking layer, captures single- and multi-finger swipes as touch exploration, and consumes Back, Home and Recents. Turn the service off with the same shortcut to restore touch. Touch Lock stays idle unless the volume-key accessibility shortcut is set to it.</string>
     <string name="lock_overlay_hint">TOUCH LOCKED · HOLD BOTH VOLUME KEYS TO UNLOCK</string>
 </resources>

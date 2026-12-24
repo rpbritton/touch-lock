@@ -3,11 +3,13 @@ package com.rpbritton.touchlock
 import android.app.Activity
 import android.content.Intent
 import android.database.ContentObserver
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.TextView
 
@@ -22,9 +24,22 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        applySystemBarInsets(findViewById(R.id.root))
 
         findViewById<Button>(R.id.open_accessibility_settings).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+    }
+
+    /** Android 15 draws app content behind the system bars; keep it clear of them. */
+    private fun applySystemBarInsets(root: View) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsets.CONSUMED
         }
     }
 
@@ -32,12 +47,10 @@ class MainActivity : Activity() {
         super.onStart()
         registerObservedSetting(ShortcutTargets.settingUri)
         registerObservedSetting(ShortcutTargets.dialogUri)
+        registerObservedSetting(ShortcutTargets.touchExplorationUri)
         registerObservedSetting(Settings.Secure.getUriFor(Settings.Secure.ACCESSIBILITY_ENABLED))
         registerObservedSetting(
             Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
-        )
-        registerObservedSetting(
-            Settings.Secure.getUriFor(TOUCH_EXPLORATION_GRANTED_ACCESSIBILITY_SERVICES),
         )
         refreshStatus()
     }
@@ -83,31 +96,20 @@ class MainActivity : Activity() {
             },
         )
 
-        val touchExplorationGranted = ShortcutTargets.componentListContains(
-            Settings.Secure.getString(
-                contentResolver,
-                TOUCH_EXPLORATION_GRANTED_ACCESSIBILITY_SERVICES,
-            ),
-            packageName,
-            TouchLockService::class.java.name,
-        )
-        val gestureReady = serviceOn && touchExplorationGranted
+        val gestureSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        val gestureReady =
+            gestureSupported && ShortcutTargets.isTouchExplorationGranted(this)
         findViewById<TextView>(R.id.gesture_status).apply {
             text = getString(
                 when {
+                    !gestureSupported -> R.string.gesture_unsupported
                     gestureReady -> R.string.gesture_ready
-                    serviceOn -> R.string.gesture_permission_needed
-                    else -> R.string.gesture_service_off
+                    else -> R.string.gesture_permission_needed
                 },
             )
             setTextColor(getColor(if (gestureReady) R.color.accent else R.color.warning))
         }
-        findViewById<TextView>(R.id.pinning_note).visibility =
-            if (serviceOn && !gestureReady) View.VISIBLE else View.GONE
-    }
-
-    private companion object {
-        const val TOUCH_EXPLORATION_GRANTED_ACCESSIBILITY_SERVICES =
-            "touch_exploration_granted_accessibility_services"
+        findViewById<TextView>(R.id.gesture_note).visibility =
+            if (gestureSupported && !gestureReady) View.VISIBLE else View.GONE
     }
 }

@@ -78,6 +78,9 @@ class TouchLockService : AccessibilityService() {
         super.onServiceConnected()
         serviceInfo = serviceInfo.apply {
             flags = flags or AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                flags = flags or AccessibilityServiceInfo.FLAG_REQUEST_MULTI_FINGER_GESTURES
+            }
         }
         engaged = ShortcutTargets.isReady(this)
         startListening()
@@ -202,6 +205,10 @@ class TouchLockService : AccessibilityService() {
     }
 
     private fun release() {
+        // Cancel any delayed lock update before tearing down so it cannot re-add the
+        // overlay after the service has been disabled by the shortcut.
+        engaged = false
+        handler.removeCallbacksAndMessages(null)
         hideOverlay()
         stopListening()
     }

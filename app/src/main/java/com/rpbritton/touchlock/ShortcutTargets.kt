@@ -16,12 +16,17 @@ object ShortcutTargets {
 
     const val SETTING_KEY = "accessibility_shortcut_target_service"
     const val DIALOG_SHOWN_KEY = "accessibility_shortcut_dialog_shown"
+    const val TOUCH_EXPLORATION_GRANTED_KEY =
+        "touch_exploration_granted_accessibility_services"
 
     val settingUri: Uri
         get() = Settings.Secure.getUriFor(SETTING_KEY)
 
     val dialogUri: Uri
         get() = Settings.Secure.getUriFor(DIALOG_SHOWN_KEY)
+
+    val touchExplorationUri: Uri
+        get() = Settings.Secure.getUriFor(TOUCH_EXPLORATION_GRANTED_KEY)
 
     fun isConfigured(context: Context): Boolean = componentListContains(
         Settings.Secure.getString(context.contentResolver, SETTING_KEY),
@@ -39,6 +44,15 @@ object ShortcutTargets {
      */
     fun isReady(context: Context): Boolean =
         isConfigured(context) && isShortcutDialogShown(context)
+
+    fun isTouchExplorationGranted(context: Context): Boolean = componentListContains(
+        Settings.Secure.getString(
+            context.contentResolver,
+            TOUCH_EXPLORATION_GRANTED_KEY,
+        ),
+        context.packageName,
+        TouchLockService::class.java.name,
+    )
 
     fun isServiceEnabled(context: Context): Boolean {
         if (Settings.Secure.getInt(

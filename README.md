@@ -26,15 +26,16 @@ new touch can be classified as **touch exploration**, and the framework then
 converts it into hover events instead of passing the raw gesture through.
 
 Touch Lock does the same thing, only while its overlay is displayed. A real
-one-finger swipe is captured (`state=TOUCH_INTERACTING` →
-`requestTouchExploration()` → `state=TOUCH_EXPLORING`), so gesture navigation's
-Home/Back swipes cannot leave the app. Gesture navigation remains enabled; the
+swipe is captured (`state=TOUCH_INTERACTING` →
+`requestTouchExploration()` → `state=TOUCH_EXPLORING`), and the service also
+requests multi-finger gestures, so one- and two-finger swipes cannot pull down
+the shade or trigger Home/Back/Recents. Gesture navigation remains enabled; the
 system gestures simply work normally again after the volume chord unlocks.
 
 This requires the built-in **Touch exploration** accessibility permission for
-Touch Lock. It is a standard accessibility setting, not an extra app. When the
-service is enabled, allow Touch exploration; the app's status card reads
-**Gesture lock: ready** when both the service and the permission are in place.
+Touch Lock. It is a standard accessibility setting, not an extra app. Allow it
+when Android asks; the grant persists across locks, so the app's status card
+reads **Gesture lock: ready** while unlocked too.
 
 On Android versions before 13, the `TouchInteractionController` is unavailable;
 there the overlay still blocks touch and hardware keys, and 3-button navigation
@@ -74,7 +75,8 @@ accidental activation cannot leave you without a way out.
 5. Hold both volume buttons to lock the current app. Hold them again to unlock.
 
 The status card shows service on/off, shortcut set/unset, the one-time
-confirmation state, and whether gesture capture is ready.
+confirmation state, and whether gesture capture is ready. The service is
+normally off while unlocked; the volume chord turns it on and off.
 
 Android 13+ may block accessibility for sideloaded apps. If Touch Lock is
 greyed out under Accessibility, open the app's system settings, choose
@@ -85,7 +87,7 @@ greyed out under Accessibility, open the app's system settings, choose
 Requires JDK 17+ and Android SDK 35.
 
 ```sh
-./gradlew test assembleDebug
+./gradlew test lint assembleDebug
 ```
 
 The debug APK is written to
@@ -97,20 +99,26 @@ malformed entries.
 
 ### Verified on the Android 15 emulator
 
-- Real MT-B touchscreen swipe (not injected `input` events, which bypass the
+- Real MT-B touchscreen swipes (not injected `input` events, which bypass the
   accessibility input filter): `TOUCH_INTERACTING` → touch exploration requested
-  → `TOUCH_EXPLORING`; the app stayed in front with the overlay up.
+  → `TOUCH_EXPLORING`; the app stayed in place with the overlay up.
+- With the lock on, one-finger swipes from the top, bottom, left and right
+  edges, plus two-finger swipes from the top and bottom, did not open the
+  notification shade or leave Settings; top swipes opened the shade when
+  unlocked.
 - Volume chord on/off toggles the service; chord off removes the overlay and
   restores normal touch.
 - First-run shortcut confirmation is visible and tappable; the service stays
   idle until it is accepted.
 - Overlay sits above the status bar, notification shade, taskbar and the
   shortcut warning dialog (`mBaseLayer=311000`).
-- Screen off / secure keyguard hides the overlay; dismissing the keyguard
-  re-engages it.
+- Screen off hides the overlay; screen on re-engages it once interactive.
 - Removing the shortcut target while locked releases the overlay.
-- Hardware Back, Home and Recents are consumed.
-- JVM tests: 6/6 passing. Lint: 0 errors.
+- Hardware Back and Home key events are consumed; Recents was verified on the
+  previous emulator run.
+- The main screen pads for Android 15's edge-to-edge system bars; status states
+  update live when the shortcut, dialog or Touch exploration grant changes.
+- JVM tests: 6/6 passing. Lint: 0 issues.
 
 Not yet verified on physical hardware: OEM shortcut mappings, the system's
 Touch exploration prompt, and camera apps across screen-off/screen-on during a
