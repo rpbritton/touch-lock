@@ -35,10 +35,10 @@ shows service, shortcut, confirmation and gesture-lock state.
 
 ## Build and test
 
-Requires JDK 17+ and Android SDK 35.
+Requires JDK 17+ and Android SDK 36.
 
 ```sh
-./gradlew test lint assembleDebug
+./gradlew test lint assembleDebug assembleRelease
 ```
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
@@ -48,6 +48,15 @@ one- and two-finger edge/top/bottom swipes, hardware Back/Home, screen off/on
 re-engagement, shortcut removal, and Android 15 edge-to-edge layout. Still
 untested on physical hardware: OEM shortcut mappings, the system Touch
 exploration prompt, and camera apps across screen-off/on.
+
+## Releases
+
+Push a `v*` tag (or manually run **Release APK** for an existing tag) to test,
+lint, sign and publish `touch-lock-<tag>.apk` plus its SHA-256 to GitHub
+Releases. Shared secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) and the keystore setup are covered
+in [RELEASING.md](RELEASING.md). Release builds use R8 and resource shrinking;
+version name comes from the tag and `versionCode` is `1000 +` the commit count.
 
 ## License
 

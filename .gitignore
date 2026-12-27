@@ -6,3 +6,6 @@ local.properties
 .DS_Store
 captures/
 .workshop.lock
+keystore.properties
+*.keystore
+*.jks
